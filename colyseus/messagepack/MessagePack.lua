@@ -705,14 +705,10 @@ local function unpack_uint64 (c)
     end
     local b1, b2, b3, b4, b5, b6, b7, b8 = s:byte(i, i+7)
     c.i = i+8
-    return ((((((b1
-        * 0x100 + b2)
-        * 0x100 + b3)
-        * 0x100 + b4)
-        * 0x100 + b5)
-        * 0x100 + b6)
-        * 0x100 + b7)
-        * 0x100 + b8
+    -- two exact halves, one rounding: byte-by-byte rounds twice past 2^53
+    local hi = ((b1 * 0x100 + b2) * 0x100 + b3) * 0x100 + b4
+    local lo = ((b5 * 0x100 + b6) * 0x100 + b7) * 0x100 + b8
+    return hi * 0x100000000 + lo
 end
 
 local function unpack_int8 (c)
@@ -776,25 +772,13 @@ local function unpack_int64 (c)
     end
     local b1, b2, b3, b4, b5, b6, b7, b8 = s:byte(i, i+7)
     c.i = i+8
-    if b1 < 0x80 then
-        return ((((((b1
-            * 0x100 + b2)
-            * 0x100 + b3)
-            * 0x100 + b4)
-            * 0x100 + b5)
-            * 0x100 + b6)
-            * 0x100 + b7)
-            * 0x100 + b8
-    else
-        return ((((((((b1 - 0xFF)
-            * 0x100 + (b2 - 0xFF))
-            * 0x100 + (b3 - 0xFF))
-            * 0x100 + (b4 - 0xFF))
-            * 0x100 + (b5 - 0xFF))
-            * 0x100 + (b6 - 0xFF))
-            * 0x100 + (b7 - 0xFF))
-            * 0x100 + (b8 - 0xFF)) - 1
+    -- two exact halves, one rounding: byte-by-byte rounds twice past 2^53
+    local hi = ((b1 * 0x100 + b2) * 0x100 + b3) * 0x100 + b4
+    local lo = ((b5 * 0x100 + b6) * 0x100 + b7) * 0x100 + b8
+    if b1 >= 0x80 then
+        hi = hi - 0x100000000
     end
+    return hi * 0x100000000 + lo
 end
 
 function m.build_ext (_tag, _data)

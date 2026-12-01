@@ -5,6 +5,7 @@ dependencies#0 = https://github.com/defold/extension-websocket/archive/refs/tags
 dependencies#1 = https://github.com/britzl/deftest/archive/refs/tags/2.8.0.zip
 dependencies#2 = https://github.com/Insality/druid/archive/refs/tags/1.1.6.zip
 dependencies#3 = https://github.com/Insality/defold-event/archive/refs/tags/12.zip
+dependencies#4 = https://github.com/defold/extension-messagepack/archive/1f6c64cb28fcca126dac15e783887337fd725726.zip
 
 [bootstrap]
 main_collection = /example/main.collectionc

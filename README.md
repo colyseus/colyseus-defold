@@ -15,6 +15,21 @@
   </h3>
 </div>
 
+## Faster message decoding (optional)
+
+Add Defold's native [MessagePack extension](https://github.com/defold/extension-messagepack)
+to your own `game.project` and the SDK decodes `on_message` and `request`
+payloads with it instead of the bundled Lua decoder. Nothing else changes: the
+values your handlers receive are the same.
+
+```
+dependencies#N = https://github.com/defold/extension-messagepack/archive/1f6c64cb28fcca126dac15e783887337fd725726.zip
+```
+
+The extension has no tagged release yet, so pin a commit; it needs `1f6c64c` or
+newer. Room state doesn't go through MessagePack, so this only matters for
+games that receive large or frequent messages.
+
 ## Contributing
 
 In order to start a test server for this project, do the following:

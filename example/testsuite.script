@@ -8,6 +8,7 @@ local fossil_delta = require "test.fossil_delta"
 local delta_container = require "test.delta_container"
 local client = require "test.client"
 local encoding = require "test.encoding"
+local messagepack_codec = require "test.messagepack_codec"
 local collections = require "test.collections"
 local room_lifecycle = require "test.room_lifecycle"
 local eventemitter = require "test.eventemitter"
@@ -23,6 +24,7 @@ function init(self)
   deftest.add(predict)
   deftest.add(client)
   deftest.add(encoding)
+  deftest.add(messagepack_codec)
   deftest.add(collections)
   deftest.add(room_lifecycle)
   deftest.add(eventemitter)

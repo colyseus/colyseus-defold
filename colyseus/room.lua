@@ -1,6 +1,6 @@
 local os = require('os')
 local bit = require('colyseus.serializer.bit')
-local msgpack = require('colyseus.messagepack.MessagePack')
+local msgpack = require('colyseus.messagepack.codec')
 
 local Connection = require('colyseus.connection')
 local protocol = require('colyseus.protocol')
@@ -339,14 +339,7 @@ function Room:_on_message (binary_string, it)
     local payload = nil
 
     if #binary_string >= it.offset then
-      local msgpack_cursor = {
-          s = binary_string,
-          i = it.offset,
-          j = #binary_string,
-          underflow = function() error "missing bytes" end,
-      }
-      payload = msgpack.unpack_cursor(msgpack_cursor)
-      it.offset = msgpack_cursor.i
+      payload, it.offset = msgpack.unpack(binary_string, it.offset)
     end
 
     self:_dispatch_message(message_type, payload)
@@ -375,14 +368,7 @@ function Room:_on_message (binary_string, it)
 
     local payload = nil
     if #binary_string >= it.offset then
-      local msgpack_cursor = {
-          s = binary_string,
-          i = it.offset,
-          j = #binary_string,
-          underflow = function() error "missing bytes" end,
-      }
-      payload = msgpack.unpack_cursor(msgpack_cursor)
-      it.offset = msgpack_cursor.i
+      payload, it.offset = msgpack.unpack(binary_string, it.offset)
     end
 
     local entry = self._pending_requests[request_id]
