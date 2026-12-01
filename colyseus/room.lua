@@ -180,12 +180,14 @@ function Room:connect (endpoint, options)
   room.connection:open(endpoint)
 end
 
----@param type string
----@param handler fun(message:table)
+--- Registers the handler for a message type. `"*"` handles every type that has
+--- no handler of its own, and is called as `handler(type, message)`.
+---@param type string|number
+---@param handler fun(message:any)|fun(type:string|number, message:any)
 function Room:on_message(type, handler)
   local _self = self
 
-  local message_type = self:get_message_handler_key(type)
+  local message_type = (type == "*") and "*" or self:get_message_handler_key(type)
   self.on_message_handlers[message_type] = handler
 
   return function()
@@ -357,6 +359,7 @@ function Room:_on_message (binary_string, it)
     for i = it.offset, #binary_string, 1 do
       payload[#payload+1] = message[i]
     end
+    it.offset = #binary_string + 1 -- the bytes run to the end of the frame
 
     self:_dispatch_message(message_type, payload)
 

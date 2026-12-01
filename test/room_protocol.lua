@@ -161,6 +161,61 @@ return function()
       assert_equal(2, #errors)
     end)
 
+    it("WildcardHandler", function()
+      local room, _, _, feed = make_room()
+
+      local moves, others = {}, {}
+      room:on_message("move", function(message) table.insert(moves, message) end)
+      local off = room:on_message("*", function(type, message) table.insert(others, { type, message }) end)
+
+      feed({ 13, 164, 109, 111, 118, 101, 7 }) -- "move", 7
+      feed({ 13, 164, 99, 104, 97, 116, 8 })   -- "chat", 8
+      feed({ 13, 5, 9 })                       -- type 5, 9
+      feed({ 13, 161, 42, 1 })                 -- "*", 1
+
+      -- a type with its own handler never reaches the wildcard
+      assert_equal(1, #moves)
+      assert_equal(7, moves[1])
+      assert_equal(3, #others)
+      assert_equal("chat", others[1][1])
+      assert_equal(8, others[1][2])
+      assert_equal(5, others[2][1])
+      assert_equal(9, others[2][2])
+      assert_equal("*", others[3][1])
+
+      off()
+      feed({ 13, 164, 99, 104, 97, 116, 8 })
+      assert_equal(3, #others)
+    end)
+
+    it("RoomDataBytes", function()
+      local room = make_room()
+
+      local received, leaves, states = {}, 0, 0
+      room:on_message("b", function(bytes) table.insert(received, bytes) end)
+      room:on_message(3, function(bytes) table.insert(received, bytes) end)
+      room:on_message("*", function(type) table.insert(received, { unexpected = type }) end)
+      room:on("leave", function() leaves = leaves + 1 end)
+      room.set_state = function() states = states + 1 end
+
+      -- the payload holds bytes that are protocol codes (ROOM_DATA, LEAVE_ROOM,
+      -- ROOM_STATE): it must be delivered once and never read as messages
+      room:_on_batch_message(string.char(17, 161, 98, 13, 161, 98, 7, 12, 14))
+      room:_on_batch_message(string.char(17, 3, 0, 255))
+      room:_on_batch_message(string.char(17, 161, 98)) -- no bytes
+
+      assert_equal(3, #received)
+      assert_equal(6, #received[1])
+      assert_equal(13, received[1][1])
+      assert_equal(14, received[1][6])
+      assert_equal(2, #received[2])
+      assert_equal(0, received[2][1])
+      assert_equal(255, received[2][2])
+      assert_equal(0, #received[3])
+      assert_equal(0, leaves)
+      assert_equal(0, states)
+    end)
+
   end)
 
 end
