@@ -2,6 +2,23 @@
 
 All notable changes to the Colyseus Defold SDK are documented in this file.
 
+## 0.18.4
+
+- Message payloads are decoded 3-12x faster when your project has Defold's
+  [MessagePack extension](https://github.com/defold/extension-messagepack) as a
+  dependency (commit `1f6c64c` or newer). It's optional: without it the bundled
+  Lua decoder is used, with the same results.
+- `room:on_message("*", handler)` now receives every message type that has no
+  handler of its own, as `handler(type, message)`. It was never called.
+- A message sent with the server's `client.sendBytes()` is now delivered once.
+  Its bytes were also read as further messages, which could deliver messages
+  the server never sent or make the room leave.
+- Whole numbers above 4294967295 or below -2147483648 in `send()` and
+  `request()` payloads (a millisecond timestamp, for example) now reach the
+  server as a number. They used to arrive as a `BigInt`.
+- 64-bit integers beyond 2^53 in a message now decode to the nearest number;
+  some were off by one step.
+
 ## 0.18.3
 
 - A failed matchmaking call's `err.status` is now the server's error code (such
