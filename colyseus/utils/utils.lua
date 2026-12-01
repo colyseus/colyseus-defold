@@ -58,6 +58,17 @@ function messagepack.build_ext (tag, data)
     return nil
 end
 
+-- Integers past 32 bits go out as float64, as msgpackr writes them: it reads
+-- int64/uint64 back as BigInt.
+local pack_integer, pack_double = messagepack.packers['integer'], messagepack.packers['double']
+messagepack.packers['number'] = function (buffer, n)
+    if n >= -0x80000000 and n <= 0xFFFFFFFF and math.floor(n) == n then
+        pack_integer(buffer, n)
+    else
+        pack_double(buffer, n)
+    end
+end
+
 local m = {}
 
 function m.concat(t, sep)

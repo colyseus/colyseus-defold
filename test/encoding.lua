@@ -69,6 +69,17 @@ return function()
       end
     end)
 
+    it("packs integers past 32 bits as doubles", function()
+      require 'colyseus.utils.utils' -- installs the SDK's number packer
+      assert_equal("ceffffffff", hex(msgpack.pack(4294967295)))
+      assert_equal("d280000000", hex(msgpack.pack(-2147483648)))
+      -- int64/uint64 would reach a JavaScript server as BigInt
+      assert_equal("cb41f0000000000000", hex(msgpack.pack(4294967296)))
+      assert_equal("cb427933646587b000", hex(msgpack.pack(1731782400123)))
+      assert_equal("cbc1e0000000200000", hex(msgpack.pack(-2147483649)))
+      assert_equal(1731782400123, msgpack.unpack(msgpack.pack({ t = 1731782400123 })).t)
+    end)
+
     it("packs and unpacks floats, subnormals included", function()
       for _, case in ipairs(FLOATS) do
         local value, bits, stored = case[1], case[2], case[3]
